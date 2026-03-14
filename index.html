@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summify - Free AI Summary Maker Online</title>
+<meta name="description" content="Free AI summary maker online. Summarize articles, PDFs, emails instantly. No signup required.">
+<meta name="keywords" content="summary maker, text summarizer, AI summary, summarize text free, article summary">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Summify - Free AI Summary Maker">
+<meta property="og:description" content="Instantly summarize any text with AI. Free forever. No signup.">
+<meta property="og:image" content="https://yourdomain.com/og-image.jpg">
+<meta property="og:url" content="https://yourdomain.com">
+    <meta name="theme-color" content="#6366f1">
+    <style>
+        :root{--p:#6366f1;--b:#f8fafc;--t:#1e293b;--s:#fff;}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:sans-serif;background:var(--b);color:var(--t);height:100vh;display:flex}
+        #login{position:fixed;inset:0;background:var(--b);z-index:100;display:flex;align-items:center;justify-content:center}
+        .card{background:var(--s);padding:2rem;border-radius:1rem;width:350px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.1)}
+        input{width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:6px;font-size:16px}
+        button{width:100%;padding:12px;margin:5px 0;border:none;border-radius:6px;cursor:pointer;font-weight:600;transition:all .2s}
+        button:hover{opacity:.9}
+        .btn-primary{background:var(--p);color:white}
+        .btn-outline{background:transparent;border:1px solid #ddd;color:#666}
+        #app{display:none;width:100%;height:100%}
+        aside{width:260px;background:var(--s);border-right:1px solid #eee;padding:20px;overflow:auto}
+        .brand{font-size:1.5rem;font-weight:800;color:var(--p);margin-bottom:20px}
+        .nav-item{padding:12px;cursor:pointer;border-radius:6px;margin-bottom:5px;transition:all .2s}
+        .nav-item:hover,.nav-item.active{background:#e0e7ff;color:var(--p)}
+        .history-list{margin-top:20px}
+        .hist-item{padding:12px;background:var(--b);margin-bottom:8px;border-radius:6px;cursor:pointer;transition:all .2s}
+        .hist-item:hover{box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+        .hist-item.saved{border-left:4px solid var(--p)}
+        .hist-title{font-weight:600;margin-bottom:4px;font-size:.95rem}
+        .hist-preview{font-size:.85rem;color:#666}
+        main{flex:1;padding:30px;overflow:auto}
+        .box{background:var(--s);padding:24px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+        textarea{width:100%;height:120px;padding:12px;border:1px solid #ddd;border-radius:8px;resize:vertical;font-family:inherit;font-size:15px;line-height:1.5}
+        .controls{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;align-items:center}
+        .file-btn{background:var(--b);padding:10px 16px;border-radius:6px;cursor:pointer;border:1px solid #ddd;font-size:.9rem}
+        .options{display:flex;gap:12px;margin-top:12px;align-items:center}
+        input[type=number]{width:70px;padding:8px}
+        #result{display:none}
+        .badge{background:#dcfce7;color:#166534;padding:6px 12px;border-radius:20px;font-size:.8rem;font-weight:500}
+        .actions{margin-top:20px;display:flex;gap:12px}
+        .icon-btn{background:none;border:none;cursor:pointer;font-size:1.3rem;padding:12px;border-radius:6px;transition:all .2s}
+        .icon-btn:hover{background:#f1f5f9}
+        .loader{display:none;border:3px solid #f3f3f3;border-top:3px solid var(--p);border-radius:50%;width:24px;height:24px;animation:spin 1s linear infinite;margin:0 12px}
+        @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+        .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:center;justify-content:center}
+        .modal-content{background:var(--s);padding:2.5rem;border-radius:1rem;width:min(90vw,400px);text-align:center;box-shadow:0 25px 50px rgba(0,0,0,0.25)}
+        #status{font-size:.85rem;color:#666;margin-bottom:15px;padding:8px;background:#f1f5f9;border-radius:6px}
+.feedback-btn{position:fixed;bottom:20px;right:20px;width:60px;height:60px;background:var(--p);color:white;border:none;border-radius:50%;font-size:1.5rem;cursor:pointer;box-shadow:0 8px 25px rgba(99,102,241,0.4);transition:all .3s;z-index:9999 !important}
+.feedback-btn:hover{transform:scale(1.15) rotate(10deg);box-shadow:0 15px 40px rgba(99,102,241,0.6)}
+.feedback-btn:hover{transform:scale(1.1);box-shadow:0 12px 35px rgba(99,102,241,0.6)}
+#feedback-modal .modal-content{max-width:450px}
+.feedback-stars{display:flex;justify-content:center;gap:8px;margin:20px 0}
+.feedback-star{cursor:pointer;font-size:2rem;color:#ddd;transition:color .2s}
+.feedback-star.active{color:#fbbf24}
+#feedback-text{margin-top:15px;padding:12px;border:1px solid #ddd;border-radius:8px;height:100px;resize:vertical}
+    </style>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+</script>
+</head>
+<body>
+    <div id="login">
+        <div class="card">
+            <h1 style="color:var(--p);margin-bottom:8px">⚡ Summify</h1>
+            <p style="color:#666;margin-bottom:20px">AI-powered text summarization</p>
+            <input type="email" id="email" placeholder="Enter your email">
+            <button class="btn-primary" onclick="app.verify()">Verify & Continue</button>
+            <button class="btn-outline" onclick="app.guest()">Use as Guest</button>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title">🔐 Verify Email</h3>
+            <p id="modal-text" style="color:#666;margin-bottom:1.5rem">Enter 6-digit code</p>
+            <input type="text" id="code" placeholder="000000" maxlength="6" style="text-align:center;letter-spacing:4px;font-size:1.2rem;font-weight:600">
+            <div style="display:flex;gap:12px">
+                <button class="btn-primary" onclick="app.confirm()" style="flex:1">Confirm</button>
+                <button class="btn-outline" onclick="app.closeModal()" style="flex:1;width:auto">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+        <aside>
+            <div class="brand">⚡ Summify</div>
+            <div id="status"></div>
+            <div class="nav-item active" data-tab="home">🏠 Home</div>
+            <div class="nav-item" data-tab="history">📜 History</div>
+            <div class="nav-item" data-tab="saved">⭐ Saved</div>
+            <div class="nav-item" onclick="app.settings()">⚙️ Settings</div>
+            <div class="nav-item" onclick="app.logout()">🚪 Logout</div>
+            <div class="history-list" id="history-list"></div>
+        </aside>
+        <main>
+            <div class="box" id="input-box">
+                <h3 style="margin-bottom:16px">📝 Summarize Text</h3>
+                <textarea id="input" placeholder="Paste any text here... (articles, notes, emails, etc.)"></textarea>
+<div class="options">
+    <label>Lines:</label>
+    <input type="number" id="lines" min="1" max="999" value="3" 
+           style="width:80px;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:15px;text-align:center;font-weight:600">
+    <span style="font-size:14px;color:#666;margin-left:8px">or "0" for full text</span>
+</div>
+                                <div class="controls">
+                    <label class="file-btn">📎 File <input type="file" accept=".txt,.md,.pdf" onchange="app.readFile(this)" style="display:none"></label>
+                    <div class="loader" id="loader"></div>
+                    <button class="btn-primary" onclick="app.summarize()">✨ Summarize</button>
+                </div>
+            </div>
+            <div id="result" class="box" style="display:none">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                    <span class="badge">✨ AI Summary</span>
+                    <span style="font-size:.8rem;color:#666">Generated instantly</span>
+                </div>
+                <div id="output" style="line-height:1.7;margin-bottom:20px;white-space:pre-wrap"></div>
+                <div class="actions">
+                    <button class="icon-btn" onclick="app.copy()" title="Copy">📋</button>
+                    <button class="icon-btn" onclick="app.save()" title="Save">⭐</button>
+                    <button class="icon-btn" onclick="app.share()" title="Share">📤</button>
+                </div>
+            </div>
+        </main>
+    </div>
+<button class="feedback-btn" onclick="app.feedback()" title="Feedback">💬</button>
+
+<div id="feedback-modal" class="modal">
+    <div class="modal-content" style="max-width:450px">
+        <h3>💬 Your Feedback</h3>
+        <p style="color:#666;margin-bottom:20px">Help us improve Summify!</p>
+        <div class="feedback-stars" id="stars">
+            <span class="feedback-star" onclick="app.rate(1)">⭐</span>
+            <span class="feedback-star" onclick="app.rate(2)">⭐</span>
+            <span class="feedback-star" onclick="app.rate(3)">⭐</span>
+            <span class="feedback-star" onclick="app.rate(4)">⭐</span>
+            <span class="feedback-star" onclick="app.rate(5)">⭐</span>
+        </div>
+        <textarea id="feedback-text" placeholder="What do you like? What can be better?"></textarea>
+        <div style="display:flex;gap:12px;margin-top:20px">
+            <button class="btn-primary" onclick="app.submitFeedback()" style="flex:1">Send Feedback</button>
+            <button class="btn-outline" onclick="app.closeFeedback()" style="flex:1">Cancel</button>
+        </div>
+        <p style="font-size:.8rem;color:#999;margin-top:15px">Your feedback helps us improve ✨</p>
+    </div>
+</div>
+    <script>
+const app = {
+    data: {history: [], user: null, verified: false, isGuest: false},
+    code: null, rating: 0,
+    
+    init: function() {
+        console.log('🚀 Summify starting...');
+        this.data.history = JSON.parse(localStorage.getItem('history') || '[]');
+        const user = localStorage.getItem('user');
+        const verified = localStorage.getItem('verified');
+        if (user && verified === 'true') {
+            this.data.user = user;
+            this.data.verified = true;
+            this.open();
+        } else {
+            document.getElementById('login').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+        }
+        this.bindEvents();
+    },
+
+    bindEvents: function() {
+        document.querySelectorAll('[data-tab]').forEach(el => {
+            el.onclick = (e) => this.tab(e.target.dataset.tab);
+        });
+    },
+
+    verify: function() {
+    const email = document.getElementById('email').value.trim();
+    if (!email || !email.includes('@')) {
+        return alert('⚠️ Please use Gmail address only (ex: yourname@gmail.com)');
+    }
+    this.code = Math.floor(100000 + Math.random() * 900000);
+    emailjs.init('AO6SS2okY8Nst0PWw');
+    emailjs.send('service_lerg9bf', 'template_ut7pzw4', {
+        to_email: email,
+        code: this.code,
+        app_name: 'Summify'
+    }).then((result) => {
+        console.log('✅ Email sent successfully!', result);
+        document.getElementById('modal-title').textContent = '📧 Verification Code Sent!';
+        document.getElementById('modal-text').textContent = `Check inbox: ${email.slice(0,3)}...${email.slice(-4)}`;
+        document.getElementById('modal').style.display = 'flex';
+    }).catch((error) => {
+        console.error('❌ Email failed:', error);
+        alert(`Demo mode: Your code is ${this.code}\n(Real email failed)`);
+        document.getElementById('modal').style.display = 'flex';
+    });
+},
+    guest: function() {
+        this.data.user = 'Guest';
+        this.data.isGuest = true;
+        this.open();
+    },
+
+confirm: function() {
+    const input = document.getElementById('code').value.trim();
+    if (parseInt(input) === this.code) {
+        this.data.user = document.getElementById('email').value.trim();
+        this.data.verified = true;
+        localStorage.setItem('user', this.data.user);
+        localStorage.setItem('verified', 'true');
+        document.getElementById('modal').style.display = 'none';
+        this.open();
+    } else {
+        alert('❌ Wrong code!');
+    }
+},
+
+closeModal: function() {
+    document.getElementById('modal').style.display = 'none';
+    document.getElementById('code').value = '';
+},
+
+    open: function() {
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        document.getElementById('status').textContent = this.data.isGuest ? '👤 Guest Mode' : '✅ ' + this.data.user;
+        this.render();
+    },
+
+   tab: function(tab) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+    
+    const main = document.querySelector('main');
+    const isHome = tab === 'home';
+    if (isHome) {
+        document.getElementById('input-box').style.display = 'block';
+        document.getElementById('result').style.display = document.getElementById('result').style.display || 'none';
+} else {
+        const items = tab === 'saved' ? app.data.history.filter(h => h.saved) : this.data.history;
+        main.innerHTML = `
+            <div class="box" style="margin-top:0">
+                <h3 style="margin-bottom:16px">${tab === 'history' ? '📜 History' : '⭐ Saved'}</h3>
+                <div id="history-list-main" class="history-list">
+                    ${items.length ? items.map(i => `
+                        <div class="hist-item ${i.saved ? 'saved' : ''}" onclick="app.load(${i.id})" style="margin-bottom:12px">
+                            <div class="hist-title">${i.title}</div>
+                            <div class="hist-preview">${i.preview}</div>
+                            <div style="font-size:.75rem;color:#999;margin-top:4px">${i.date}</div>
+                        </div>
+                    `).join('') : '<div style="padding:40px;color:#888;text-align:center">No items yet<br><small>Create a summary to see history ✨</small></div>'}
+                </div>
+            </div>
+        `;
+    }
+    this.render();
+},
+    readFile: function(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => document.getElementById('input').value = reader.result;
+        reader.readAsText(file);
+    },
+
+    summarize: function() {
+    const text = document.getElementById('input').value.trim();
+    if (!text) return alert('📝 Enter text to summarize');
+    
+    document.getElementById('loader').style.display = 'block';
+    setTimeout(() => {
+        document.getElementById('loader').style.display = 'none';
+        
+        const linesInput = parseInt(document.getElementById('lines').value) || 3;
+        let summary;
+        
+        if (linesInput === 0) {
+            summary = text.trim() + ' ✨ (Full text)';
+        } else {
+            const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+            const lines = Math.min(linesInput, sentences.length);
+            const summaryLines = sentences.slice(0, lines);
+            summary = summaryLines.join(' ').trim() + '... ✨ (' + lines + ' lines)';
+        }
+        
+        document.getElementById('output').textContent = summary;
+        document.getElementById('result').style.display = 'block';
+        this.addHistory(text, summary);
+    }, 1200);
+},
+    addHistory: function(orig, sum) {
+        const item = {
+            id: Date.now(),
+            title: orig.slice(0, 40) + '...',
+            preview: sum.slice(0, 60) + '...',
+            summary: sum,
+            saved: false,
+            date: new Date().toLocaleDateString()
+        };
+        this.data.history.unshift(item);
+        localStorage.setItem('history', JSON.stringify(this.data.history));
+    },
+
+    save: function() {
+        if (!this.data.history.length) return alert('No summary to save');
+        const item = this.data.history[0];
+        item.saved = !item.saved;
+        localStorage.setItem('history', JSON.stringify(this.data.history));
+        this.render();
+        alert(item.saved ? '⭐ Saved!' : '📂 Removed from saved');
+    },
+
+    copy: function() {
+        const text = document.getElementById('output').textContent;
+        navigator.clipboard.writeText(text).then(() => alert('📋 Copied!'));
+    },
+
+    share: function() {
+        if (navigator.share) {
+            navigator.share({title: 'AI Summary', text: document.getElementById('output').textContent});
+        } else {
+            this.copy();
+        }
+    },
+
+    render: function() {
+        const tab = document.querySelector('.nav-item.active').dataset.tab;
+        const items = tab === 'saved' ? this.data.history.filter(h => h.saved) : this.data.history;
+        const list = document.getElementById('history-list');
+        list.innerHTML = items.length ? items.map(i => `
+            <div class="hist-item ${i.saved ? 'saved' : ''}" onclick="app.load(${i.id})">
+                <div class="hist-title">${i.title}</div>
+                <div class="hist-preview">${i.preview}</div>
+            </div>
+        `).join('') : '<div style="padding:20px;color:#888;text-align:center">No items yet</div>';
+    },
+
+    load: function(id) {
+        const item = this.data.history.find(h => h.id === id);
+        if (item) {
+            document.getElementById('input').value = item.title + '...';
+            document.getElementById('output').textContent = item.summary;
+            document.getElementById('result').style.display = 'block';
+            this.tab('home');
+        }
+    },
+
+    settings: function() {
+        alert(`User: ${this.data.user || 'Guest'}\nVerified: ${this.data.verified ? '✅ Yes' : '❌ No'}\nHistory: ${this.data.history.length}`);
+    },
+
+    logout: function() {
+        if (confirm('Clear all data?')) {
+            localStorage.clear();
+            location.reload();
+        }
+    },
+
+    feedback: function() {
+        document.getElementById('feedback-modal').style.display = 'flex';
+    },
+
+    closeFeedback: function() {
+        document.getElementById('feedback-modal').style.display = 'none';
+        this.rating = 0;
+        document.querySelectorAll('.feedback-star').forEach(s => s.classList.remove('active'));
+        document.getElementById('feedback-text').value = '';
+    },
+
+    rate: function(stars) {
+        this.rating = stars;
+        document.querySelectorAll('.feedback-star').forEach((s, i) => s.classList.toggle('active', i < stars));
+    },
+
+    submitFeedback: function() {
+        const text = document.getElementById('feedback-text').value.trim();
+        if (!this.rating) return alert('⚠️ Please select stars');
+        if (!text) return alert('⚠️ Please add your feedback');
+        const feedback = {rating: this.rating, text, user: this.data.user || 'Guest', date: new Date().toISOString()};
+        let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+        feedbacks.push(feedback);
+        localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+        alert(`✅ Thanks for ${this.rating}/5 stars!\n"${text.slice(0, 50)}..." saved! ✨`);
+        this.closeFeedback();
+    }
+};
+
+app.init();
+</script>
+</body>
+</html>
